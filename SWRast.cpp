@@ -27,15 +27,31 @@ void writeBMP(const std::vector<glm::vec3>& pixels, int width, int height, const
 
     stbi_write_bmp(filename, width, height, 3, data.data());
 }
-int main()
+void greenSquare(std::vector<glm::vec3>& img, int width, int height)
 {
-    int height = 512;
-    int width = 512;
-    std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(0.1, 0.2, 0.3));
-
-    writeBMP(img, 512, 512, "test.bmp");
-    fmt::print("SWRast");
-    return EXIT_SUCCESS;
+    //represents the size of rect  , if want we can change size of the rect by /2, /3,/4 
+    int innerRows = height / 3;  //  512 / 3 = 170 
+    int innerCols = width / 3;    //  512 / 3 = 170
+    int startRow = (height - innerRows) / 2;   // 512 - 170 = 342 / 2 = 171 
+    int startCol = (width - innerCols) / 4;    //  512 - 170 = 342 / 2 = 171 
+    // y = row ,  x = col
+    for (int y = startRow; y < startRow + innerRows; ++y) //  y = 171 ; y < 171+170 ; y++ 
+    {
+        for (int x = startCol; x < startCol + innerCols; ++x)   // x = 171 ; 171 + 171 ; x++
+        {
+            //img[ 171 * 512 + 171 ]  => 1D
+            img[y * width + x] = glm::vec3(0.0, 1.0, 0.0); // Green  =>  //img[ 171 * 512 + 171 ]
+        }
+    }
 }
-    
 
+    int main()
+    {
+        int height = 512;
+        int width = 512;
+        std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(1.0, 0.2, 0.3));
+        greenSquare(img, width, height);
+        writeBMP(img, 512, 512, "test.bmp");
+        fmt::print("Siri");
+        return EXIT_SUCCESS;
+    }
