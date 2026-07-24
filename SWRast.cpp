@@ -55,30 +55,44 @@ void DrawLine(std::vector<glm::vec3>& img,
     {
         if (x >= 0 && x < width && y >= 0 && y < height)
         {
-            img[(int)y * width + (int)x] = glm::vec3(1.0,0.0,0.0);
+            img[(int)y * width + (int)x] = glm::vec3(1.0, 0.0, 0.0);
         }
 
         x += xIncrement;
         y += yIncrement;
     }
 }
-// Draw triangle
-void DrawTriangle(std::vector<glm::vec3>& img,int width,int height,glm::vec2 A,glm::vec2 B,glm::vec2 C)
+
+void DrawQuad(std::vector<glm::vec3>& img,
+    int width,
+    int height,
+    glm::vec2 A,
+    glm::vec2 B,
+    glm::vec2 C,
+    glm::vec2 D)
 {
-    DrawLine(img, width, height, A, C);
-    DrawLine(img, width, height, C, B);
-    DrawLine(img, width, height, B, A);
+    glm::vec2 vertices[] = { A, B, C, D };
+
+    for (int i = 0; i < 4; i++)
+    {
+        DrawLine(img,
+            width,
+            height,
+            vertices[i],
+            vertices[(i + 1) % 4]);
+    }
 }
 int main()
 {
     int width = 512;
     int height = 512;
-    std::vector<glm::vec3> img =createImage(width, height, glm::vec3(0.0,0.5,0.0));
-    glm::vec2 A(120, 100);
-    glm::vec2 B(400, 150);
-    glm::vec2 C(250, 420);
-    DrawTriangle(img, width, height, A, B, C);
+    std::vector<glm::vec3> img = createImage(width, height, glm::vec3(0.0, 0.5, 0.0));
+    glm::vec2 A(100, 100);
+    glm::vec2 B(300, 100);
+    glm::vec2 C(300, 250);
+    glm::vec2 D(100, 250);
+    DrawQuad(img, width, height, A, B, C, D);
     writeBMP(img, width, height, "triangle.bmp");
-    fmt::print("Triangle Drawn Successfully!\n");
+    fmt::print("Quad Drawn Successfully!\n");
     return EXIT_SUCCESS;
 }
