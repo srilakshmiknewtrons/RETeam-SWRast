@@ -63,24 +63,13 @@ void DrawLine(std::vector<glm::vec3>& img,
     }
 }
 
-void DrawQuad(std::vector<glm::vec3>& img,
-    int width,
-    int height,
-    glm::vec2 A,
-    glm::vec2 B,
-    glm::vec2 C,
-    glm::vec2 D)
+void DrawQuad(std::vector<glm::vec3>& img, int width, int height, glm::vec2 A, glm::vec2 B, glm::vec2 C, glm::vec2 D)
 {
-    glm::vec2 vertices[] = { A, B, C, D };
+    DrawLine(img, width, height, A, B);
+    DrawLine(img, width, height, B, C);
+    DrawLine(img, width, height, C, D);
+    DrawLine(img, width, height, D, A);
 
-    for (int i = 0; i < 4; i++)
-    {
-        DrawLine(img,
-            width,
-            height,
-            vertices[i],
-            vertices[(i + 1) % 4]);
-    }
 }
 int main()
 {
