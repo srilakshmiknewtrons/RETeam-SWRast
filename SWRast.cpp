@@ -27,16 +27,15 @@ void writeBMP(const std::vector<glm::vec3>& pixels, int width, int height, const
 
     stbi_write_bmp(filename, width, height, 3, data.data());
 }
+int main()
+{
+    int height = 512;
+    int width = 512;
+    std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(0.1, 0.2, 0.3));
 
+    writeBMP(img, 512, 512, "test.bmp");
+    fmt::print("SWRast");
+    return EXIT_SUCCESS;
 }
-    int main()
-    {
-        int height = 512;
-        int width = 512;
-        std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(1.0, 0.2, 0.3));
-       
-        writeBMP(img, 512, 512, "test.bmp");
-        fmt::print("SWRast");
-        return EXIT_SUCCESS;
-    }
+    
 
