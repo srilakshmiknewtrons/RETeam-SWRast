@@ -153,29 +153,116 @@ void update(Vertex& center, int width, float radius)
         speed = 10.0f;
     }
 }
-void greenSquare(std::vector<glm::vec3>& img, int width, int height)
+
+void render(Image2D& image, Vertex& center, float radius)
 {
-    int innerRows = (height * 2) / 3;   
-    int innerCols = (width * 2) / 3;   
+    image.drawCircle(center, radius);
+}
+void presentation(Image2D& image)
+{
+    HDC hdc = GetDC(gWindow);
 
-    // Center the square
-    int startRow = (height - innerRows) / 2;   // 85
-    int startCol = (width - innerCols) / 2;    // 85
+    std::vector<unsigned char> buffer(WIDTH * HEIGHT * 3);
 
-    for (int y = startRow; y < startRow + innerRows; y++)
+    for (int y = 0; y < HEIGHT; y++)
     {
-        for (int x = startCol; x < startCol + innerCols; x++)
+        for (int x = 0; x < WIDTH; x++)
         {
-            img[y * width + x] = glm::vec3(0.0f, 1.0f, 0.0f);
+            glm::vec3 color = image.pixels[y * WIDTH + x];
+
+            int index = ((HEIGHT - 1 - y) * WIDTH + x) * 3;
+
+            buffer[index + 0] = (unsigned char)(color.b * 255);
+            buffer[index + 1] = (unsigned char)(color.g * 255);
+            buffer[index + 2] = (unsigned char)(color.r * 255);
         }
+    }
+
+    StretchDIBits(
+        hdc,
+        0, 0, WIDTH, HEIGHT,
+        0, 0, WIDTH, HEIGHT,
+        buffer.data(),
+        &bitmapInfo,
+        DIB_RGB_COLORS,
+        SRCCOPY);
+
+    ReleaseDC(gWindow, hdc);
+}LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
+{
+    switch (msg)
+    {
+    case WM_DESTROY:
+        PostQuitMessage(0);
+        return 0;
+
+    default:
+        return DefWindowProc(hwnd, msg, wParam, lParam);
     }
 }
 int main()
 {
-    int height = 512; int width = 512;
-    std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(0.0, 0.0, 1.0));
-    greenSquare(img, width, height);
-    writeBMP(img, 512, 512, "test.bmp");
-    fmt::print("teju");
-    return EXIT_SUCCESS;
+    // Get application instance
+    HINSTANCE hInstance = GetModuleHandle(NULL);
+
+    // Register window class
+    WNDCLASS wc = {};
+
+    wc.lpfnWndProc = WndProc;
+    wc.hInstance = hInstance;
+    wc.lpszClassName = L"MyWindowClass";
+
+    RegisterClass(&wc);
+
+    // Create window
+    gWindow = CreateWindow(
+        L"MyWindowClass",
+        L"Circle Animation",
+        WS_OVERLAPPEDWINDOW | WS_VISIBLE,
+        100,
+        100,
+        WIDTH,
+        HEIGHT,
+        NULL,
+        NULL,
+        hInstance,
+        NULL);
+
+    // Initialize bitmap information
+    bitmapInfo.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bitmapInfo.bmiHeader.biWidth = WIDTH;
+    bitmapInfo.bmiHeader.biHeight = HEIGHT;
+    bitmapInfo.bmiHeader.biPlanes = 1;
+    bitmapInfo.bmiHeader.biBitCount = 24;
+    bitmapInfo.bmiHeader.biCompression = BI_RGB;
+
+    // Prepare input
+    Vertex center;
+    float radius;
+
+    prepareInput(center, radius);
+    // Windows message
+    MSG msg = {};
+
+    // Animation loop
+    while (msg.message != WM_QUIT)
+    {// Process window messages
+        while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE))
+        {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
+
+        // Create blank image
+        Image2D image(WIDTH, HEIGHT, glm::vec3(1.0f, 1.0f, 1.0f));
+        // Update circle position
+        update(center, WIDTH, radius);
+        // Draw circle
+        render(image, center, radius);
+        // Display on window
+        presentation(image);
+        // Delay (about 30 FPS)
+        Sleep(30);
+    }
+    return 0;
 }
