@@ -33,14 +33,27 @@ void splitrect(std::vector<glm::vec3>& img, int width, int height)
     int midrow = height / 2;
 
     for (int y = midrow; y < height; ++y) {
-        for (int x = 0;x < width;++x) {
-            img[y * width + x] = glm::vec3(1.0, 0.0, 0.0); // Red color for the top half
+        for (int x = 0;x < width / 2;++x) {
+            img[y * width + x] = glm::vec3(1.0, 0.0, 0.0);
+
+        }
+    }
+    for (int y = midrow; y < height; ++y) {
+        for (int x = width / 2;x < width;++x) {
+            img[y * width + x] = glm::vec3(0.2, 0.1, 0.7);
+
+        }
+    }
+
+    for (int y = 0; y < midrow; ++y) {
+        for (int x = 0; x < width / 2; ++x) {
+            img[y * width + x] = glm::vec3(0.0, 1.0, 0.0);
 
         }
     }
     for (int y = 0; y < midrow; ++y) {
-        for (int x = 0; x < width; ++x) {
-            img[y * width + x] = glm::vec3(0.0, 1.0, 0.0); // green color for the botton    half
+        for (int x = width / 2; x < width; ++x) {
+            img[y * width + x] = glm::vec3(0.0, 0.0, 0.0);
 
         }
     }
