@@ -27,15 +27,28 @@ void writeBMP(const std::vector<glm::vec3>& pixels, int width, int height, const
 
     stbi_write_bmp(filename, width, height, 3, data.data());
 }
+void greenSquare(std::vector<glm::vec3>& img, int width, int height)
+{ 
+    int innerRows = height / 3;  
+    int innerCols = width / 3;    
+    int startRow = (height - innerRows) / 2;   
+    int startCol = (width - innerCols) / 2;     
+    // y = row ,  x = col
+    for (int y = startRow; y < startRow + innerRows; ++y) 
+    {
+        for (int x = startCol; x < startCol + innerCols; ++x)   
+        {
+            img[y * width + x] = glm::vec3(0.0, 1.0, 0.0); 
+        }
+    }
+}
 int main()
 {
     int height = 512;
     int width = 512;
-    std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(0.1, 0.2, 0.3));
-
+    std::vector<glm::vec3> img = createImage(512, 512, glm::vec3(1.0, 0.2, 0.3));
+    greenSquare(img, width, height);
     writeBMP(img, 512, 512, "test.bmp");
-    fmt::print("SWRast");
+    fmt::print("teju");
     return EXIT_SUCCESS;
 }
-    
-
