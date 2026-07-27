@@ -37,7 +37,7 @@ void writeBMP(const std::vector<glm::vec3>& pixels,
 
     stbi_write_bmp(filename, width, height, 3, data.data());
 }
-
+// Draw line between two points
 void DrawLine(std::vector<glm::vec3>& img,
     int width,
     int height,
@@ -46,21 +46,16 @@ void DrawLine(std::vector<glm::vec3>& img,
 {
     float dx = end.x - start.x;
     float dy = end.y - start.y;
-
     int steps = (int)std::max(std::abs(dx), std::abs(dy));
-
     float xIncrement = dx / steps;
     float yIncrement = dy / steps;
-
     float x = start.x;
     float y = start.y;
-
     for (int i = 0; i <= steps; i++)
     {
-        if (x >= 0 && x < width &&
-            y >= 0 && y < height)
+        if (x >= 0 && x < width && y >= 0 && y < height)
         {
-            img[(int)y * width + (int)x] = glm::vec3(1.0f, 0.0f, 0.0f);
+            img[(int)y * width + (int)x] = glm::vec3(1.0, 0.0, 0.0);
         }
 
         x += xIncrement;
@@ -68,82 +63,42 @@ void DrawLine(std::vector<glm::vec3>& img,
     }
 }
 
-void DrawTriangle(std::vector<glm::vec3>& img,
+void DrawQuad(std::vector<glm::vec3>& img, int width, int height, glm::vec2 A, glm::vec2 B, glm::vec2 C, glm::vec2 D)
+{
+    DrawLine(img, width, height, A, B);
+    DrawLine(img, width, height, B, C);
+    DrawLine(img, width, height, C, D);
+    DrawLine(img, width, height, D, A);
+
+}
+void FillQuad(std::vector<glm::vec3>& img,
     int width,
     int height,
     glm::vec2 A,
     glm::vec2 B,
-    glm::vec2 C)
+    glm::vec2 C,
+    glm::vec2 D)
 {
-    DrawLine(img, width, height, A, B);
-    DrawLine(img, width, height, B, C);
-    DrawLine(img, width, height, C, A);
-}
-
-float TriangleArea(const glm::vec2& A,
-    const glm::vec2& B,
-    const glm::vec2& C)
-{
-    return std::abs(
-        A.x * (B.y - C.y) +
-        B.x * (C.y - A.y) +
-        C.x * (A.y - B.y)
-    ) * 0.5f;
-}
-
-bool IsPointInsideTriangle(glm::vec2 P,glm::vec2 A,glm::vec2 B,glm::vec2 C,float totalArea)
-{
-    float alpha = TriangleArea(B, C, P) / totalArea;
-    float beta = TriangleArea(C, A, P) / totalArea;
-    float gamma = TriangleArea(A, B, P) / totalArea;
-    return std::abs(alpha + beta + gamma - 1.0f) < 0.001f;
-}
-void FillTriangle(std::vector<glm::vec3>& img,int width,int height,glm::vec2 A,glm::vec2 B,glm::vec2 C)
-{
-    // Bounding Box
-    int minX = std::min({ (int)A.x, (int)B.x, (int)C.x });
-    int maxX = std::max({ (int)A.x, (int)B.x, (int)C.x });
-
-    int minY = std::min({ (int)A.y, (int)B.y, (int)C.y });
-    int maxY = std::max({ (int)A.y, (int)B.y, (int)C.y });
-
-    // Compute total triangle area only once
-    float totalArea = TriangleArea(A, B, C);
-
-    if (totalArea == 0.0f)
-        return;
-
-    for (int y = minY; y <= maxY; y++)
+    for (int y = (int)A.y; y <= (int)D.y; y++)
     {
-        for (int x = minX; x <= maxX; x++)
+        for (int x = (int)A.x; x <= (int)B.x; x++)
         {
-            glm::vec2 P(x, y);
-
-            if (IsPointInsideTriangle(P, A, B, C, totalArea))
-            {
-                img[y * width + x] = glm::vec3(1.0f, 1.0f, 0.0f);
-            }
+            img[y * width + x] = glm::vec3(1.0f, 0.0f, 0.0f);
         }
     }
 }
-
 int main()
 {
     int width = 512;
     int height = 512;
-
-    std::vector<glm::vec3> img =createImage(width, height, glm::vec3(0.0f, 0.5f, 0.0f));
-
-    glm::vec2 A(220, 130);
-    glm::vec2 B(400, 150);
-    glm::vec2 C(250, 420);
-    
-    DrawTriangle(img, width, height, A, B, C);
-    FillTriangle(img, width, height, A, B, C);
-
-    writeBMP(img, width, height, "test.bmp");
-
-    fmt::print("Triangle Drawn Successfully!\n");
-
+    std::vector<glm::vec3> img = createImage(width, height, glm::vec3(0.0, 0.5, 0.0));
+    glm::vec2 A(100, 100);
+    glm::vec2 B(300, 100);
+    glm::vec2 C(300, 250);
+    glm::vec2 D(100, 250);
+    DrawQuad(img, width, height, A, B, C, D);
+    FillQuad(img, width, height, A, B, C, D);
+    writeBMP(img, width, height, "quad.bmp");
+    fmt::print("Quad Drawn Successfully!\n");
     return EXIT_SUCCESS;
 }
