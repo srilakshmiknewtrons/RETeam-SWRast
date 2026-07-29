@@ -62,33 +62,51 @@ void DrawLine(std::vector<glm::vec3>& img,
         y += yIncrement;
     }
 }
-void DrawQuadUsingIndexBuffer(std::vector<glm::vec3>& img, int width, int height, const std::vector<glm::vec2>& vertices, const std::vector<int>& indices)
+const float PI = 3.14159265359f;
+
+void DrawCircleUsingTriangles(std::vector<glm::vec3>& img,
+    int width,
+    int height,
+    glm::vec2 center,
+    float radius)
 {
-    DrawLine(img, width, height, vertices[indices[0]], vertices[indices[1]]);
-    DrawLine(img, width, height, vertices[indices[1]], vertices[indices[2]]);
-    DrawLine(img, width, height, vertices[indices[2]], vertices[indices[5]]);
-    DrawLine(img, width, height, vertices[indices[5]], vertices[indices[0]]);
+    const int segments = 32;
+
+    std::vector<glm::vec2> vertices;
+
+    float angleStep = (2.0f * PI) / segments;
+
+    
+    for (int i = 0; i < segments; i++)
+    {
+        float angle = i * angleStep;
+
+        float x = center.x + radius * cos(angle);
+        float y = center.y + radius * sin(angle);
+
+        vertices.push_back(glm::vec2(x, y));
+    }
+
+    for (int i = 0; i < segments; i++)
+    {
+        DrawLine(img, width, height, vertices[i],vertices[(i + 1) % segments]);
+    }
+    for (int i = 0; i < segments; i++)
+    {
+        DrawLine(img, width, height, center, vertices[i]);
+    }
+    
 }
 
 int main()
 {
     int width = 512;
     int height = 512;
-    std::vector<glm::vec3> img = createImage(width, height, glm::vec3(0.0, 0.5, 0.0));
-    std::vector<glm::vec2> vertices =
-    {
-        {100,100},   
-        {300,100},   
-        {300,250},   
-        {100,250}    
-    };
-    std::vector<int> indices =
-    {
-        0,1,2,    
-        0,2,3     
-    };
-    DrawQuadUsingIndexBuffer(img, width, height, vertices, indices);
-    writeBMP(img, width, height, "quad.bmp");
-    fmt::print("Quad Drawn Successfully!\n");
+    std::vector<glm::vec3> img = createImage(width, height, glm::vec3(0.0f, 0.5f, 0.0f));
+    glm::vec2 center(256, 256);
+    float radius = 150.0f;
+    DrawCircleUsingTriangles(img, width, height, center, radius);
+    writeBMP(img, width, height, "circle.bmp");
+    fmt::print("Circle Drawn Successfully!\n");
     return EXIT_SUCCESS;
 }
