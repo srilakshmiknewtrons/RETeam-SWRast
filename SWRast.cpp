@@ -62,42 +62,32 @@ void DrawLine(std::vector<glm::vec3>& img,
         y += yIncrement;
     }
 }
-
-void DrawQuad(std::vector<glm::vec3>& img, int width, int height, glm::vec2 A, glm::vec2 B, glm::vec2 C, glm::vec2 D)
+void DrawQuadUsingIndexBuffer(std::vector<glm::vec3>& img, int width, int height, const std::vector<glm::vec2>& vertices, const std::vector<int>& indices)
 {
-    DrawLine(img, width, height, A, B);
-    DrawLine(img, width, height, B, C);
-    DrawLine(img, width, height, C, D);
-    DrawLine(img, width, height, D, A);
+    DrawLine(img, width, height, vertices[indices[0]], vertices[indices[1]]);
+    DrawLine(img, width, height, vertices[indices[1]], vertices[indices[2]]);
+    DrawLine(img, width, height, vertices[indices[2]], vertices[indices[5]]);
+    DrawLine(img, width, height, vertices[indices[5]], vertices[indices[0]]);
+}
 
-}
-void FillQuad(std::vector<glm::vec3>& img,
-    int width,
-    int height,
-    glm::vec2 A,
-    glm::vec2 B,
-    glm::vec2 C,
-    glm::vec2 D)
-{
-    for (int y = (int)A.y; y <= (int)D.y; y++)
-    {
-        for (int x = (int)A.x; x <= (int)B.x; x++)
-        {
-            img[y * width + x] = glm::vec3(1.0f, 0.0f, 0.0f);
-        }
-    }
-}
 int main()
 {
     int width = 512;
     int height = 512;
     std::vector<glm::vec3> img = createImage(width, height, glm::vec3(0.0, 0.5, 0.0));
-    glm::vec2 A(100, 100);
-    glm::vec2 B(300, 100);
-    glm::vec2 C(300, 250);
-    glm::vec2 D(100, 250);
-    DrawQuad(img, width, height, A, B, C, D);
-    FillQuad(img, width, height, A, B, C, D);
+    std::vector<glm::vec2> vertices =
+    {
+        {100,100},   
+        {300,100},   
+        {300,250},   
+        {100,250}    
+    };
+    std::vector<int> indices =
+    {
+        0,1,2,    
+        0,2,3     
+    };
+    DrawQuadUsingIndexBuffer(img, width, height, vertices, indices);
     writeBMP(img, width, height, "quad.bmp");
     fmt::print("Quad Drawn Successfully!\n");
     return EXIT_SUCCESS;
