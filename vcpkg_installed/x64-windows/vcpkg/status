@@ -1,0 +1,41 @@
+Package: vcpkg-cmake-config
+Version: 2024-05-23
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 76d02f187aedea1e347640dbfd2d69879403ae033c8c4d26b02d652df2af455a
+Status: install ok installed
+
+Package: vcpkg-cmake
+Version: 2024-04-23
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 6f5213dd6db65e6234228e1142bc0c9efd5e27f946ed44321c1d7c9a349ba1a9
+Status: install ok installed
+
+Package: fmt
+Version: 12.2.0
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: d60ebb49b3788039049b3186302e10a129f1094d92b3fb5b0557d55a48be1ea6
+Description: {fmt} is an open-source formatting library providing a fast and safe alternative to C stdio and C++ iostreams.
+Status: install ok installed
+
+Package: glm
+Version: 1.0.3
+Depends: vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: ca2f9e8808e46d6bb011f980173d02c9e9ad588b301bd71803fd33fed7c08462
+Description: OpenGL Mathematics (GLM)
+Status: install ok installed
+
+Package: stb
+Version: 2024-07-29
+Port-Version: 1
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 815e4e02734d35b0f2e44f657a3e4e784012e5e06f649a11f1b153c349bdb222
+Description: public domain header-only libraries
+Status: install ok installed
+
