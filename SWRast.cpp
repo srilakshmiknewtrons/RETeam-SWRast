@@ -2,17 +2,27 @@
 #include <vector>
 #include <cmath>
 #include <algorithm>
+#include <cfloat>
 #include <glm/glm.hpp>
 
 HWND gWindow = nullptr;
 const int WIDTH = 512;
 const int HEIGHT = 512;
 BITMAPINFO bitmapInfo;
-const float PI = 3.14159265359f;
 
+
+struct Vertex
+{
+    glm::vec2 position;
+    glm::vec3 color;
+    float depth;
+};
+std::vector<Vertex> vertexBuffer;
+std::vector<unsigned int> indexBuffer;
+std::vector<float> depthBuffer;
 // --- YOUR DRAWING FUNCTIONS ---
 
-void DrawLine(std::vector<glm::vec3>& img, int width, int height, glm::vec2 start, glm::vec2 end)
+/* void DrawLine(std::vector<glm::vec3>& img, int width, int height, glm::vec2 start, glm::vec2 end)
 {
     float dx = end.x - start.x;
     float dy = end.y - start.y;
@@ -35,7 +45,7 @@ void DrawLine(std::vector<glm::vec3>& img, int width, int height, glm::vec2 star
         y += yIncrement;
     }
 }
-
+*/
 float TriangleArea(const glm::vec2& A, const glm::vec2& B, const glm::vec2& C)
 {
     return std::abs(
@@ -53,33 +63,47 @@ bool IsPointInsideTriangle(glm::vec2 P, glm::vec2 A, glm::vec2 B, glm::vec2 C, f
     return std::abs(alpha + beta + gamma - 1.0f) < 0.001f;
 }
 
-void FillTriangle(std::vector<glm::vec3>& img, int width, int height, glm::vec2 A, glm::vec2 B, glm::vec2 C)
+void FillTriangle(std::vector<glm::vec3>& img,std::vector<float>& depthBuffer,int width,int height,const Vertex& A,const Vertex& B,const Vertex& C)
 {
-    int minX = std::min({ (int)A.x, (int)B.x, (int)C.x });
-    int maxX = std::max({ (int)A.x, (int)B.x, (int)C.x });
+    int minX = std::max(0, (int)std::min({ A.position.x, B.position.x, C.position.x }));
+    int maxX = std::min(width - 1, (int)std::max({ A.position.x, B.position.x, C.position.x }));
 
-    int minY = std::min({ (int)A.y, (int)B.y, (int)C.y });
-    int maxY = std::max({ (int)A.y, (int)B.y, (int)C.y });
-
-    float totalArea = TriangleArea(A, B, C);
-
+    int minY = std::max(0, (int)std::min({ A.position.y, B.position.y, C.position.y }));
+    int maxY = std::min(height - 1, (int)std::max({ A.position.y, B.position.y, C.position.y }));
+    float totalArea =TriangleArea(A.position,B.position,C.position);
     if (totalArea == 0.0f)
         return;
-
     for (int y = minY; y <= maxY; y++)
     {
         for (int x = minX; x <= maxX; x++)
         {
             glm::vec2 P(x, y);
-            if (IsPointInsideTriangle(P, A, B, C, totalArea))
+
+            if (IsPointInsideTriangle(P,A.position,B.position,C.position,totalArea))
             {
-                img[y * width + x] = glm::vec3(0.0f, 0.0f, 0.8f);
+                int index = y * width + x;
+
+                // Depth test
+                float depth =(A.depth + B.depth + C.depth) / 3.0f;
+                if (depth < depthBuffer[index])
+                {
+                    depthBuffer[index] = depth;
+                    // Use triangle color
+                    img[index] =(A.color + B.color + C.color) / 3.0f;
+                }
             }
         }
     }
 }
 
-void FillCircle(std::vector<glm::vec3>& img, int width, int height, glm::vec2 center, float radius)
+void DrawTriangles(std::vector<glm::vec3>& img,std::vector<float>& depthBuffer,int width,int height)
+{
+    for (size_t i = 0; i < indexBuffer.size(); i += 3)
+    {
+        FillTriangle(img,depthBuffer,width,height,vertexBuffer[indexBuffer[i]],vertexBuffer[indexBuffer[i + 1]],vertexBuffer[indexBuffer[i + 2]]);
+    }
+}
+/*void FillCircle(std::vector<glm::vec3>& img, int width, int height, glm::vec2 center, float radius)
 {
     const int segments = 32;
     std::vector<glm::vec2> vertices;
@@ -99,23 +123,45 @@ void FillCircle(std::vector<glm::vec3>& img, int width, int height, glm::vec2 ce
         FillTriangle(img, width, height, center, vertices[i], vertices[(i + 1) % segments]);
     }
 }
+*/
+void AddRectangle(float x, float y, glm::vec3 color, float depth)
+{
+    int start = (int)vertexBuffer.size();
+
+    vertexBuffer.push_back({ {x, y}, color, depth });
+    vertexBuffer.push_back({ {x + 180, y}, color, depth });
+    vertexBuffer.push_back({ {x, y + 120}, color, depth });
+    vertexBuffer.push_back({ {x + 180, y + 120}, color, depth });
+
+    indexBuffer.push_back(start);
+    indexBuffer.push_back(start + 1);
+    indexBuffer.push_back(start + 2);
+
+    indexBuffer.push_back(start + 1);
+    indexBuffer.push_back(start + 3);
+    indexBuffer.push_back(start + 2);
+}
 void prepareInput(glm::vec2& center, float& radius)
 {
+    AddRectangle(60, 60, { 1, 0, 0 }, 4);
+    AddRectangle(120, 120, { 0, 0, 1 }, 3);
+    AddRectangle(180, 180, { 0, 1, 0 }, 2);
+    AddRectangle(250, 250, { 0.5f, 0, 1 }, 1);
+
     center = glm::vec2(256.0f, 256.0f);
     radius = 150.0f;
 }
-void render(std::vector<glm::vec3>& img,
-    glm::vec2 center,
-    float radius)
+void render(std::vector<glm::vec3>& img, std::vector<float>& depthBuffer)
 {
     std::fill(img.begin(), img.end(),
         glm::vec3(0.0f, 0.5f, 0.0f));
 
-    FillCircle(img,
-        WIDTH,
-        HEIGHT,
-        center,
-        radius);
+    std::fill(
+        depthBuffer.begin(),
+        depthBuffer.end(),
+        FLT_MAX);
+    DrawTriangles(img,depthBuffer,WIDTH,HEIGHT);
+
 }
 void presentation(std::vector<glm::vec3>& img,
     std::vector<unsigned char>& buffer)
@@ -197,6 +243,8 @@ int main()
     bitmapInfo.bmiHeader.biCompression = BI_RGB;
 
     std::vector<glm::vec3> img(WIDTH * HEIGHT);
+    std::vector<float> depthBuffer(
+        WIDTH * HEIGHT);
     std::vector<unsigned char> buffer(WIDTH * HEIGHT * 3);
 
     glm::vec2 center;
@@ -217,7 +265,7 @@ int main()
         else
         {
             // Draw the circle into the image
-            render(img, center, radius);
+            render(img,depthBuffer);
 
             // Display the image in the window
             presentation(img, buffer);
